@@ -9,7 +9,7 @@ from src.parser import load_score
 from src.models.baseline import gen_base_performance
 from src.renderer import render_to_midi
 from src.models.rule_based import gen_rules
-from src.features import extract_dynamics
+from src.features import extract_dynamics, extract_staccato
 
 
 def main():
@@ -25,7 +25,8 @@ def main():
     _, note_array = load_score(args.input)
     if args.model == "rule_based":
         base_vels = extract_dynamics(args.input, note_array)
-        params = gen_rules(note_array, base_velocities = base_vels)
+        is_staccato = extract_staccato(args.input, note_array)
+        params = gen_rules(note_array, base_velocities = base_vels, is_staccato = is_staccato)
     else:
         params = gen_base_performance(note_array)
     render_to_midi(note_array, params, args.output, bpm=args.bpm)

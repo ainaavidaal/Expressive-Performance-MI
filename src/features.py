@@ -14,7 +14,7 @@ DYNAMIC_TO_VELOCITY = {
 
 
 def extract_dynamics(xml_path: str, note_array, default_velocity: int = 58):
-    """Extrae dinámicas (pp, p, mf, f...) directamente del archivo MusicXML."""
+    """Extract dynamics from musicxml"""
     tree = ET.parse(xml_path)
     root = tree.getroot()
 
@@ -22,12 +22,11 @@ def extract_dynamics(xml_path: str, note_array, default_velocity: int = 58):
     divisions = 1
     current_beat = 0.0
 
-    # Recorrer solo la primera parte (piano)
     part = root.find("part")
     if part is not None:
         for measure in part.findall("measure"):
             measure_start_beat = current_beat
-            measure_pos = 0.0  # posición en divisiones dentro del compás
+            measure_pos = 0.0  #position
 
             for elem in measure:
                 tag = elem.tag
@@ -37,7 +36,7 @@ def extract_dynamics(xml_path: str, note_array, default_velocity: int = 58):
                         divisions = int(div.text)
 
                 elif tag == "direction":
-                    # Buscar <dynamics><p/></dynamics> o similar
+                    #search for dynamics
                     dyn_elem = elem.find(".//dynamics")
                     if dyn_elem is not None and len(dyn_elem) > 0:
                         dyn_tag = dyn_elem[0].tag.strip().lower()
@@ -61,7 +60,7 @@ def extract_dynamics(xml_path: str, note_array, default_velocity: int = 58):
                     if dur is not None and dur.text:
                         measure_pos += float(dur.text)
 
-            # Avanzar al siguiente compás (asumiendo 4/4 -> 4 beats por compás en esta pieza)
+            #next bar
             current_beat = measure_start_beat + 4.0
 
     dyn_events.sort(key=lambda x: x[0])
@@ -83,3 +82,18 @@ def extract_dynamics(xml_path: str, note_array, default_velocity: int = 58):
         print("No dynamics were found")
 
     return base_velocities
+
+def extract_staccato(xml_path: str, note_array):
+    """Extract staccato from musicxml."""
+    tree = ET.parse(xml_path)
+    root = tree.getroot()
+
+    staccato_ids = set()
+    for note_elem in root.findall(".//note"):
+        note_id = note_elem.attrib.get("id")
+        if note_id and note_elem.find(".//articulations/staccato") is not None:
+            staccato_ids.add(note_id)
+
+    is_staccato = np.array([nid in staccato_ids for nid in note_array["id"]], dtype=bool)
+    print(f"Staccato notes: {int(np.sum(is_staccato))} / {len(note_array)}")
+    return is_staccato

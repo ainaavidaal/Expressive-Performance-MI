@@ -4,6 +4,7 @@ import numpy as np
 def gen_rules(
     note_array,
     base_velocities=None,
+    is_staccato= None,
     base_velocity: int = 56, #ara aprox mezzo-piano/mezzo-forte (ajustar)
     melody_boost: int = 16, #suma +16 a les notes més agudes
     metric_accent: int = 4, # suma +4 a les notes d'inici compàs (ajustar, baixar pq sona una mica robòtic)
@@ -11,6 +12,8 @@ def gen_rules(
     rubato_strength: float = 0.04, 
     final_rit_beats: float = 0.0, #apujar per un final més lent, baixar per un final més ràpid
     duration_ratio: float = 0.92,
+    staccato_ratio: float = 0.50,
+    staccato_boost: int = 3,
 ):
     """gen parms using basic music rules"""
     n_notes = len(note_array)   
@@ -63,7 +66,10 @@ def gen_rules(
     onset_offset_sec = np.interp(onsets, grid_beats, offset_grid)
 
     # Articulación un poco más separada para claridad (sin embarrar los pasajes rápidos)
-    duration_ratio = np.full(n_notes, duration_ratio)
+    duration_ratio = np.full(n_notes, duration_ratio, dtype=float)
+    if is_staccato is not None:
+        duration_ratio[is_staccato] = staccato_ratio
+        velocity[is_staccato] += staccato_boost
 
 #returns 3 params
     return {
