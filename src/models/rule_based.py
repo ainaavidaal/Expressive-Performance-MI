@@ -9,7 +9,7 @@ def gen_rules(
     melody_boost: int = 16, #suma +16 a les notes més agudes
     metric_accent: int = 4, # suma +4 a les notes d'inici compàs (ajustar, baixar pq sona una mica robòtic)
     phrase_len_beats: float = 8.0, # longitud de frase en beats (ajustar segons la peça)
-    rubato_strength: float = 0.04, 
+    rubato_strength: float = 0.06, 
     final_rit_beats: float = 0.0, #apujar per un final més lent, baixar per un final més ràpid
     duration_ratio: float = 0.92,
     staccato_ratio: float = 0.50,
